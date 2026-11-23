@@ -2,12 +2,22 @@
 \usepackage{graphicx}
 \usepackage{luatexja-fontspec}
 \usepackage{listings}
-\usepackage[margin=2.5cm]{geometry}
+\usepackage[margin=12.7mm]{geometry}
+\usepackage{xcolor}
+
 \lstset{
-  basicstyle=\ttfamily,
+  language=Java, 
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red},
   frame=single,
   numbers=left,
-  tabsize=4
+  tabsize=4,
+  xleftmargin=3em,
+  framexleftmargin=3em,
+  breaklines=true,
+  breakatwhitespace=false,
 }
 
 \begin{document}
@@ -53,12 +63,45 @@
 
     \item \textbf{ポリモーフィズムの活用} \\
         描画する各図形クラスを共通のスーパークラスから派生させ、描画（\textt{paint}）や当たり判定の処理をオーバーライドさせた。これにより、図形のリストを操作する際に個別の図形の種類を意識することなく統一的なメソッド呼び出しが可能となり、プログラムの拡張性を高めている。
+
 \end{itemize}
-\section{プログラム(ソースコード)} \\
 
 
+\section{プログラム(ソースコード)}
+本課題で作成・拡張した全プログラムのソースコードを以下に示す。
+
+\subsection{メインクラス (Paint2.java)}
+アプリケーションのエントリポイントであり、ウィンドウの初期化とキャンバスの配置を行っている。
+\lstinputlisting[caption=Paint2.java, label=src:paint2]{../Paint2.java}
+
+\subsection{描画キャンバスクラス (PaintCanvas.java)}
+描画オブジェクトの管理（ArrayList）、マウスイベントの検知、および各ツールのコアロジックを実装している。
+\lstinputlisting[caption=PaintCanvas.java, label=src:canvas]{../PaintCanvas.java}
+
+\subsection{図形・座標管理クラス群}
+ポリモーフィズムを実現するための親クラスと、それを継承した具体的な図形・座標クラス群である。
+\lstinputlisting[caption=Coord.java, label=src:coord]{../Coord.java}
+\lstinputlisting[caption=Figure.java, label=src:figure]{../Figure.java}
+\lstinputlisting[caption=Circle.java, label=src:circle]{../Circle.java}
+\lstinputlisting[caption=Rect.java, label=src:rect]{../Rect.java}
+
+\newpage
 \section{動作確認方法}
+本プログラムが目的に沿って正しく操作することを確認するため、以下の手順でテストを実施した。
 
+\subsection*{動作環境}
+\begin{itemize}
+    \item \textbf{OS:} WIndows 11
+    \item \textbf{IDE: } IntelliJ IDEA
+    \item \textbf{実行方法: } メインクラスである \texttt{Paint2.java} をコンパイルし、実行する
+\end{itemize}
+
+\subsection*{確認手順及び成功条件}
+\begin{enumerate}
+    \item \textbf{描画機能とツールの切り替え:}ツールバーから円や四角を選択し、キャンバス上でドラッグ操作を行う。選択したツールに対応する図形がマウスの軌道に沿って正しく描画されることを確認し、成功とする。
+    \item \textbf{選択と個別削除機能: } 「範囲選択」ツール(もしくは選択状態)に切り替え、描画済みの図形をクリックする。対称の図形が選択状態になったことを確認した後、「選択削除」ボタンを押下し、選択した図形のみがキャンバスから消去(再描画)されていることを確認し、成功とする。
+    \item \textbf{Undo（元に戻す）機能: } 任意の図形を複数描画した後、「undo」ボタンを押下する。
+\end{enumerate}
 \section{実行結果}
 
 \section{まとめ}
@@ -66,3 +109,5 @@
 \section{感想}
 
 \end{document}
+
+%提出時に学籍番号と名前の入力を忘れずに!!!!!!
