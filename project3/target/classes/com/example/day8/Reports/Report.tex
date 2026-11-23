@@ -30,14 +30,15 @@
 \vspace{2em}
 
 \section{目的}
-本課題の基本仕様では、描画オブジェクトの管理上限(maxObject)を超過した際に、古い順から自動的に削除される仕組みとなっていた。
-
-しかし、この仕様では、「直前に間違えて描画したオブジェクトだけを消す」といった操作ができず、不要な図形を消すために上限までダミーの図形を描き続けなければならないという操作上の課題があった。
-
-そこで、本レポートでは、実用的な描画ソフトとして動作させるため、任意の図形を直接選択し、個別に削除できる機能を拡張することにした。
+本レポートは、Javaを用いたGUIアプリケーション開発の基礎を習得するとともに、継承やポリモーフィズム、\texttt{ArrayList} による動的データ管理といったオブジェクト指向プログラミングの概念を、実践的なプログラムの拡張を通して深く理解することを目的とする。
 
 \section{課題}
-前章の目的を達成するため、指定された必須課題に加え、以下の機能を実装した。
+本課題では、配布された \texttt{Paint2} プログラムをベースとし、指定された必須課題に加えて独自の機能拡張を行った。
+
+基本仕様では、描画オブジェクトの管理上限（\texttt{maxObject}）を超過した際に古い順から自動的に削除される仕組みとなっていた。しかし、この仕様では「直前に間違えて描画したオブジェクトだけを消す」といった操作ができず、不要な図形を消すために上限までダミーの図形を描き続けなければならないという操作上の課題があった。
+
+そこで、実用的な描画ソフトとして動作させるため、任意の図形を直接選択・削除できる機能や操作の取り消し機能など、以下の項目を実装した。
+
 \begin{itemize}
     \item \textbf{描画オブジェクトの選択機能} \\
         キャンバス上に描画された図形をクリックもしくはドラッグすることで、対象の図形を選択状態にする機能。
@@ -50,20 +51,20 @@
 \end{itemize}
 
 \section{理論}
-前章の課題を実現するために、本プログラムでは以下の理論及び技術を活用した。
+前章の課題を実現するため、本プログラムでは以下の理論および技術を活用した。
+
 \begin{itemize}
-    \item \textbf{ArrayListによる動的なデータ管理}\\
-        描画された複数の図形オブジェクトを保存するために、要素数が可変である \texttt{ArrayList} クラスを用いた。配列とは異なり、要素の挿入・削除が容易であることを活かし、リストの中間要素を削除(\textt{remove})する「個別削除」や、リストの末尾要素を削除する「Undo処理」を効率的に実現している。
+    \item \textbf{ArrayListによる動的なデータ管理} \\
+        描画された複数の図形オブジェクトを保持するために、要素数が可変である \texttt{ArrayList} クラスを用いた。配列とは異なり要素の挿入・削除が容易である性質を活かし、条件に一致する選択済み要素を除去（\texttt{removeIf}）する「個別削除」や、リストの末尾要素を削除（\texttt{remove}）する「Undo処理」を効率的に実現している。
 
-    \item \textbf{座標計算による当たり判定(図形選択時)} \\
-        図形を選択可能にするため、マウスクリック時に取得した座標(x, y)と、各図形インスタンスが保持している位置・サイズ情報を比較する巣学的な当たり判定アルゴリズムを実装した。これにより、クリックされた位置に存在する図形オブジェクトを特定(選択)している。
+    \item \textbf{矩形領域（Rectangle）による範囲選択判定} \\
+        複数の図形を一括で選択可能にするため、マウスドラッグの始点（\texttt{startPt}）と現在位置（\texttt{currentPt}）から選択範囲を表す矩形オブジェクト（\texttt{java.awt.Rectangle}）を動的に生成した。この矩形の \texttt{contains} メソッドを用いて各図形の中心座標 $(x, y)$ が含まれるかを判定することで、範囲内の図形をまとめて選択状態にしている。
 
-    \item \textbf{イベントリスナーと状態管理(ツール切り替え)} \\
-        GUI（ボタン等）の操作を \texttt{ActionListener} で検知し、アプリケーションの現在の「モード(描画・選択・削除など)」を表す内部変数（状態）を切り替える手法を用いた。この状態に応じて、 \textt{MouseListener} が検知したマウス操作のふるまいを動的に分岐させている。
+    \item \textbf{イベントリスナーと状態管理（ツール切り替え）} \\
+        GUI（ボタン等）の操作を \texttt{ActionListener} で検知し、アプリケーションの現在の「モード（円描画・四角描画・範囲選択）」を表す内部変数（\texttt{currentTool}）を切り替える手法を用いた。この状態に応じて、\texttt{MouseListener} および \texttt{MouseMotionListener} が検知したマウス操作の振る舞いを動的に分岐させている。
 
     \item \textbf{ポリモーフィズムの活用} \\
-        描画する各図形クラスを共通のスーパークラスから派生させ、描画（\textt{paint}）や当たり判定の処理をオーバーライドさせた。これにより、図形のリストを操作する際に個別の図形の種類を意識することなく統一的なメソッド呼び出しが可能となり、プログラムの拡張性を高めている。
-
+        描画する各図形クラス（\texttt{Circle}、\texttt{Rect}）を共通の抽象スーパークラス（\texttt{Figure}）から派生させ、描画（\texttt{paint}）や判定処理をオーバーライドさせた。これにより、図形のリストを走査する際に個別の図形の種類を意識することなく統一的なメソッド呼び出しが可能となり、プログラムの拡張性を高めている。
 \end{itemize}
 
 
@@ -100,9 +101,81 @@
 \begin{enumerate}
     \item \textbf{描画機能とツールの切り替え:}ツールバーから円や四角を選択し、キャンバス上でドラッグ操作を行う。選択したツールに対応する図形がマウスの軌道に沿って正しく描画されることを確認し、成功とする。
     \item \textbf{選択と個別削除機能: } 「範囲選択」ツール(もしくは選択状態)に切り替え、描画済みの図形をクリックする。対称の図形が選択状態になったことを確認した後、「選択削除」ボタンを押下し、選択した図形のみがキャンバスから消去(再描画)されていることを確認し、成功とする。
-    \item \textbf{Undo（元に戻す）機能: } 任意の図形を複数描画した後、「undo」ボタンを押下する。
+    \item \textbf{Undo（元に戻す）機能: } 任意の図形を複数描画した後、「undo」ボタンを押下する。押下した際、直前に描画した図形が削除(再描画)されているかを確認し、成功とする。
+    \item \textbf()
 \end{enumerate}
 \section{実行結果}
+前章の確認手順に従い、実際にプログラムを動作させた結果を以下に示す。
+
+% --- 1. 基本描画とツール切り替え ---
+\subsection*{描画機能およびツール切り替えの動作確認}
+ツールバーより「円」および「四角」を選択し、キャンバス上でドラッグ操作を行って文字列を描画した結果を図\ref{fig:draw}に示す。
+上段の「Test」が円ツール、下段の「test」が四角ツールによって描画されており、ツールボタンの切り替えに応じて異なる図形がランダムな色および交互のサイズ（20px / 50px）で描画されている。また、ウィンドウ右上のカウンタ表示が「図形の数: 1104 / 9999」となっており、描画数に応じてリアルタイムに更新されていることが確認できる。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{CircleAndRect.png}
+    \caption{円および四角形ツールの切り替えと描画結果}
+    \label{fig:draw}
+\end{figure}
+
+% --- 2. 範囲選択と一括削除 ---
+\subsection*{範囲選択および選択図形の削除機能の動作確認}
+「範囲選択」ツールに切り替え、描画済みの図形全体を覆うようにマウスドラッグを行った様子を図\ref{fig:select_drag}に、マウスボタンを離して選択を確定させた様子を図\ref{fig:select_done}に、さらに「選択削除」ボタンを押下した後の様子を図\ref{fig:select_delete}に示す。
+
+図\ref{fig:select_drag}ではドラッグ領域が半透明の青色矩形として視覚化されており[cite: 8]、ドロップ後の図\ref{fig:select_done}では領域内に中心座標が含まれるすべての図形の外周が赤枠でハイライトされ、選択状態になったことが確認できる[cite: 9]。その後、「選択削除」ボタンを押下した図\ref{fig:select_delete}では、選択されていた1104個の図形がキャンバス上からすべて消去され、右上のカウンタも「図形の数: 0 / 9999」へ正しくリセットされている。
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{RangeSelection.png}
+        \caption{ドラッグによる範囲指定}
+        \label{fig:select_drag}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{CorrextRangeSelection.png}
+        \caption{選択確定（赤枠表示）}
+        \label{fig:select_done}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{Range Delete.png}}
+        \caption{選択削除の実行後}
+        \label{fig:select_delete}
+    \end{minipage}
+\end{figure}
+
+% --- 3. Undo機能と動作境界（仕様の限界）の検証 ---
+\subsection*{Undo機能の動作確認および動作範囲の検証}
+図形を描画した後に「Undo」ボタンを押下した前後の比較を図\ref{fig:undo_before}および図\ref{fig:undo_after}に示す。
+図\ref{fig:undo_before}では右下の円の内側に小さな円が描画されており、図形の数は「482 / 9999」となっている[cite: 11]。ここで「Undo」ボタンを1回押下した図\ref{fig:undo_after}では、最も新しく描画された右下の内側の小さな円のみが消去され、図形の数が「481 / 9999」へと1つ減少していることから、直前の描画が正しく取り消されたことが確認できる。
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{undobefore.png}
+        \caption{Undo実行前（図形の数: 482）}
+        \label{fig:undo_before}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{undoafter.png}
+        \caption{Undo実行後（図形の数: 481）}
+        \label{fig:undo_after}
+    \end{minipage}
+\end{figure}
+
+また、多様な操作パターンにおける挙動の境界について以下の検証を行った。
+\begin{itemize}
+    \item \textbf{正常に動作する場合：} 1つ以上の図形が描画された状態で「Undo」ボタンを押下すると、リストの末尾（最新の描画）から1要素ずつ削除され、直前の描画を取り消すことができる[cite: 11, 12]。
+    \item \textbf{動作対象外（期待通りに動かない）となる場合：} 「選択削除」によって図形を一括消去した直後に「Undo」ボタンを押下した場合、本実装のUndoはリストの末尾要素を削除する仕様（描画の取り消し専用）であるため、削除した図形の復元は行われず、残存する図形のうち最新のものが削除される。また、図形が0個の状態で「Undo」や「選択削除」を押下した場合はリストが空であるため処理がスキップされ、例外エラーを起こさず安全に待機する。
+\end{itemize}
 
 \section{まとめ}
 
