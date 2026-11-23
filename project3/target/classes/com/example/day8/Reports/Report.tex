@@ -30,7 +30,7 @@
 \vspace{2em}
 
 \section{目的}
-本レポートは、Javaを用いたGUIアプリケーション開発の基礎を習得するとともに、継承やポリモーフィズム、\texttt{ArrayList} による動的データ管理といったオブジェクト指向プログラミングの概念を、実践的なプログラムの拡張を通して深く理解することを目的とする。
+本レポートは、JavaのSwingを用いたGUIアプリケーション開発の基礎を身につけること、そして既存のプログラムに対する機能拡張を通じて、継承やポリモーフィズム、\texttt{ArrayList} による動的データ管理といったオブジェクト指向の仕組みを実践的に扱うことを目的とする。
 
 \section{課題}
 本課題では、配布された \texttt{Paint2} プログラムをベースとし、指定された必須課題に加えて独自の機能拡張を行った。
@@ -55,13 +55,13 @@
 
 \begin{itemize}
     \item \textbf{ArrayListによる動的なデータ管理} \\
-        描画された複数の図形オブジェクトを保持するために、要素数が可変である \texttt{ArrayList} クラスを用いた。配列とは異なり要素の挿入・削除が容易である性質を活かし、条件に一致する選択済み要素を除去（\texttt{removeIf}）する「個別削除」や、リストの末尾要素を削除（\texttt{remove}）する「Undo処理」を効率的に実現している。
+        描画された複数の図形オブジェクトを保持するために、要素数が可変である \texttt{ArrayList} クラスを用いた。配列とは異なり要素の挿入・削除が簡単である性質を活かし、条件に一致する選択済み要素を除去（\texttt{removeIf}）する「個別削除」や、リストの末尾要素を削除（\texttt{remove}）する「Undo処理」を効率的に実現している。
 
     \item \textbf{矩形領域（Rectangle）による範囲選択判定} \\
         複数の図形を一括で選択可能にするため、マウスドラッグの始点（\texttt{startPt}）と現在位置（\texttt{currentPt}）から選択範囲を表す矩形オブジェクト（\texttt{java.awt.Rectangle}）を動的に生成した。この矩形の \texttt{contains} メソッドを用いて各図形の中心座標 $(x, y)$ が含まれるかを判定することで、範囲内の図形をまとめて選択状態にしている。
 
     \item \textbf{イベントリスナーと状態管理（ツール切り替え）} \\
-        GUI（ボタン等）の操作を \texttt{ActionListener} で検知し、アプリケーションの現在の「モード（円描画・四角描画・範囲選択）」を表す内部変数（\texttt{currentTool}）を切り替える手法を用いた。この状態に応じて、\texttt{MouseListener} および \texttt{MouseMotionListener} が検知したマウス操作の振る舞いを動的に分岐させている。
+        GUI（ボタン等）の操作を \texttt{ActionListener} で検知し、アプリケーションの現在の「モード（円描画・四角描画・範囲選択）」を表す内部変数（\texttt{currentTool}）を切り替える手法を用いた。この状態に応じて、\texttt{MouseListener} および \texttt{MouseMotionListener} が検知したマウス操作の軌道を動的に分岐させている。
 
     \item \textbf{ポリモーフィズムの活用} \\
         描画する各図形クラス（\texttt{Circle}、\texttt{Rect}）を共通の抽象スーパークラス（\texttt{Figure}）から派生させ、描画（\texttt{paint}）や判定処理をオーバーライドさせた。これにより、図形のリストを走査する際に個別の図形の種類を意識することなく統一的なメソッド呼び出しが可能となり、プログラムの拡張性を高めている。
