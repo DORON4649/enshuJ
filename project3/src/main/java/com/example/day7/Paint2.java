@@ -15,5 +15,11 @@ public class Paint2 extends JFrame {
         p.setSize(900, 600);
         p.setLocationRelativeTo(null);
         p.setVisible(true);
+
+        Coord c = new Circle();
+        Coord d = c;
+        c.x = 100;
+        System.out.println("c.x = " + c.x);
+        System.out.println("d.x = " + d.x);
     }
 }
