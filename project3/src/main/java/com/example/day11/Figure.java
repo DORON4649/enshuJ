@@ -10,7 +10,7 @@ public class Figure extends Coord {
         color = Color.BLACK;
     }
 
-    public void paint(Graphics2D g) {} // 描画処理用（ただしここでは描画しない）
+    public void paint(Graphics2D g) {}
 
     public void setWH(double w, double h) {
         this.w = w;

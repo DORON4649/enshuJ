@@ -2,8 +2,6 @@ package com.example.day11;
 
 import java.io.*;
 
-// import java.awt.*;
-
 public class Coord implements Serializable {
     double x, y;
 
@@ -20,6 +18,4 @@ public class Coord implements Serializable {
         this.x = x;
         this.y = y;
     }
-
-    // public void paint(Graphics2D g) {} // 描画処理用（ただしここでは描画しない）
 }

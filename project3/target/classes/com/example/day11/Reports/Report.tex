@@ -1,0 +1,184 @@
+\documentclass[11pt,a4paper]{ltjsarticle}
+\usepackage{graphicx}
+\usepackage{luatexja-fontspec}
+\usepackage{listings}
+\usepackage[margin=12.7mm]{geometry}
+\usepackage{xcolor}
+
+\lstset{
+  language=Java, 
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red},
+  frame=single,
+  numbers=left,
+  tabsize=4,
+  xleftmargin=3em,
+  framexleftmargin=3em,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=flexible,
+  keepspaces=true,
+}
+
+\begin{document}
+  \noindent
+  科目名：ネットワークプログラミング応用演習\\
+  学生番号：****\\
+  氏名：****\\
+
+  \vspace{2em}
+
+  \section{目的}
+  本レポートでは、JavaのSwingを使ったアプリケーションの作成、及び配布されたプログラムに機能を追加することで、継承や、ポリモーフィズム、\texttt{ArrayList} を使ったデータ管理について理解を深めることを目的とする。
+
+  \section{課題}
+  本課題では、配布された \texttt{Paint4} プログラムをもとに、指定された必須課題に加え推奨課題、及び自由課題の計7項目を実装した。
+    \begin{itemize}
+      \item \textbf{$\star$1 図形ごとの色指定}\\
+      ツールバーに色選択ボタンを配置し、対応したボタンを押下することで、描画する図形の色を変更できるようにする。
+
+      \item \textbf{$\star$2 全方向への長方形描画}\\
+      始点から上下左右のどの方向にドラッグしても長方形が描画されるように、座標計算を修正する。
+
+      \item \textbf{$\triangle$3 楕円の描画}\\
+      中心からドラッグし、描画中もマウスカーソルの位置に楕円周が重なるように描画する。
+
+      \item \textbf{$\triangle$4 折れ線の描画}\\
+      「折れ線」選択時、左クリックで順次選択し、右クリックで描画を確定する。
+
+      \item \textbf{$\star$5 Undo機能}\\
+      「Undo」ボタンを押下することで、直前に行った操作を取り消し、1つ前の状態にする。
+      
+      \item \textbf{$\star$6 Redo機能}\\
+      「Redo」ボタンを押下することで、Undoによって取り消された図形、描画を復元する。
+      
+      \item \textbf{$\star$10 フリーハンド描画、PNG形式でのエクスポート}
+        \begin{itemize}
+          \item \textbf{フリーハンド描画}：
+          「ペン」を選択しドラッグすることで、マウスの軌跡に沿った描画ができる機能。
+          \item \textbf{PNG形式でのエクスポート}：
+          「画像保存」ボタンを押下することで、現在描画していたキャンバスの内容をPNG形式で保存する機能。
+        \end{itemize}
+    \end{itemize}
+
+  \section{理論}
+    \begin{itemize}
+      \item \textbf{クラスの継承構造}\\
+      配布された \texttt{Paint4} プログラムをもとに、\texttt{Coord} クラスを基底クラスとして \texttt{Figure} クラスを継承し、さらに各図形クラス（\texttt{Dot, Circle, Rect, Line, Oval, PolylineFigure}）へ継承することで、座標管理やファイル保存機能、\texttt{Figure} で定義されている色の情報やサイズをすべての図形クラスが共通して利用できる。
+      また、描画時は \texttt{ArrayList<Figure>} に格納された各要素の \texttt{paint} メソッドを呼び出すことで、ポリモーフィズムにより図形の種類に応じた描画を実現している。
+
+      \item \textbf{全方向への長方形描画の座標計算}\\
+      \texttt{Rectangle2D.Double} は、「左上隅の座標」と「正の幅・高さ」を引数に取るため、始点から左や上へドラッグすると変位 $w, h$ が負となり描画ができなくなる。
+      そこで、始点 $(x, y)$ と変位 $(w, h)$ に対し、左上座標を $(\min(x, x + w), \min(y, y + h))$、幅と高さを $|w|, |h|$ とすることで、4方向すべてのドラッグ操作に対応させた。
+
+      \item \textbf{カーソル位置に周が一致する楕円の計算}\\
+      中心 $(x, y)$ からドラッグした変位 $(w, h)$ に対し、外接長方形の半幅・半高（楕円の半径）を $r_x = \sqrt{2}|w|, \, r_y = \sqrt{2}|h|$ と設計した。ここで、中心からの相対変位を $(\Delta x, \Delta y) = (w, h)$ とすると（ただし $w \neq 0, \, h \neq 0$）、楕円の標準方程式\cite{ellipse}より次式が成り立つ。
+      \[
+        \frac{\Delta x^2}{r_x^2} + \frac{\Delta y^2}{r_y^2} = \frac{w^2}{2w^2} + \frac{h^2}{2h^2} = 1
+      \]
+      したがって、マウスカーソルの位置を常に楕円周が通過する。また、\texttt{Math.abs()}\cite{oracle} を用いて変位 $w, h$ の絶対値を取ることで、左上方向など負の変位となるドラッグ操作にも対応した。なお、$w = 0$ または $h = 0$ の場合は \texttt{Ellipse2D.Double} の仕様により面積ゼロの図形として処理されるため、プログラム上でゼロ除算による例外は発生しない。
+
+      \item \textbf{折れ線とフリーハンドの共通化}\\
+      折れ線とフリーハンドも複数の座標点を順に結ぶという同じデータ構造で表現できるため、どちらも \texttt{PolylineFigure} クラスに統合した。
+      \texttt{ArrayList<Point2D.Double>} に座標を保存し、\texttt{Path2D.Double} の \texttt{moveTo} と \texttt{lineTo} を使って描画することで、折れ線とフリーハンドの両方を実現している。
+
+      \item \textbf{Undo / Redo 履歴保存とPNG画像書き出し}
+        \begin{itemize}
+          \item \textbf{Undo / Redo}：描画済みの図形はリスト \texttt{objList} で保持している。図形を削除すると \texttt{objList} から消去されてしまうため、削除された図形を一時的に保存しておく \texttt{Stack<Figure>}（後入れ先出し方式）を導入した。Undo 時は \texttt{push}、Redo 時は \texttt{pop} を使い、履歴を管理している。
+          \item \textbf{PNG画像書き出し}：キャンバスと同じサイズの \texttt{BufferedImage} をメモリ上に生成し、その \texttt{Graphics2D} に対し、キャンバスの \texttt{paint} メソッドを呼び出している。そうすることでラスタ形式で描画でき、\texttt{ImageIO.write} を使い PNG 形式で出力している。
+        \end{itemize}
+    \end{itemize}
+
+  \section{プログラム(ソースコード)}
+  作成した全クラスのソースコードを以下に示す。
+
+  \subsection*{\texttt{Coord.java}}
+  \lstinputlisting[caption=Coord.java]{../Coord.java}
+
+  \subsection*{\texttt{Figure.java}}
+  \lstinputlisting[caption=Figure.java]{../Figure.java}
+
+  \subsection*{\texttt{Dot.java}}
+  \lstinputlisting[caption=Dot.java]{../Dot.java}
+
+  \subsection*{\texttt{Circle.java}}
+  \lstinputlisting[caption=Circle.java]{../Circle.java}
+
+  \subsection*{\texttt{Rect.java}}
+  \lstinputlisting[caption=Rect.java]{../Rect.java}
+
+  \subsection*{\texttt{Line.java}}
+  \lstinputlisting[caption=Line.java]{../Line.java}
+
+  \subsection*{\texttt{Oval.java}}
+  \lstinputlisting[caption=Oval.java]{../Oval.java}
+
+  \subsection*{\texttt{PolylineFigure.java}}
+  \lstinputlisting[caption=PolylineFigure.java]{../PolylineFigure.java}
+
+  \subsection*{\texttt{PaintCanvas.java}}
+  \lstinputlisting[caption=PaintCanvas.java]{../PaintCanvas.java}
+
+  \subsection*{\texttt{Paint4.java}}
+  \lstinputlisting[caption=Paint4.java]{../Paint4.java}
+
+
+  \section{動作確認方法}
+  追加した機能が正しく動作するかを確認するため、以下の環境にて動作確認を行った。
+
+    \subsection*{動作環境}
+      \begin{itemize}
+        \item {OS:} Windows 11 Pro 26H2
+        \item {Java:} openjdk 25.0.2 2026-01-20 LTS
+        \item {IDE:} IntelliJ IDEA
+        \item {実行方法:} メインクラスである \texttt{Paint4.java}を実行する。
+      \end{itemize}
+    
+    \subsection*{確認手順及び成功条件}
+      \begin{itemize}
+        \item \textbf{図形ごとの色指定（$\star$1）}
+          \begin{itemize}
+            \item \textbf{手順:} ツールバーの色ラジオボタン（黒・赤・青・緑）を切り替え、図形を描画し、そのあとさらに別の色を選択して別の図形を描画する。
+            \item \textbf{成功条件:} 描画した図形の色が、選択した色に応じて変化すること。また、すでに描画済みの図形の色が上書きされず保持されていること。
+          \end{itemize}
+        \item \textbf{全方向への長方形描画（$\star$2）}
+          \begin{itemize}
+            \item \textbf{手順:} 「四角」を選択し、始点から右下、右上、左下、左上の4方向へドラッグする。
+            \item \textbf{成功条件:} いずれの方向にドラッグしても、始点と終点を対角とした長方形が描画されていること。
+          \end{itemize}
+        \item \textbf{楕円の描画（$\triangle$3）}
+          \begin{itemize}
+            \item \textbf{手順:} 「楕円」を選択し、任意の方向へドラッグする。
+            \item \textbf{成功条件:} ドラッグ中およびマウスを離した時点で、マウスカーソルの先端位置を楕円周が通過して描画されること。
+          \end{itemize}
+        \item \textbf{折れ線の描画（$\triangle$4）}
+          \begin{itemize}
+            \item \textbf{手順:} 「折れ線」を選択し、キャンバス上の複数点を左クリックした後、右クリックを行う。
+            \item \textbf{成功条件:} 左クリックをした順に頂点と頂点が直線で結ばれ、右クリックで折れ線の描画が確定されること。
+          \end{itemize}
+        \item \textbf{Undo / Redo機能（$\star$5, 6）}
+          \begin{itemize}
+            \item \textbf{手順:} 複数の図形を描画した状態で「Undo」ボタンを押し、そのあと「Redo」ボタンを押す。
+            \item \textbf{成功条件:} 「Undo」で、最後に描画した図形から順に削除されること。「Redo」で、Undoによって削除された図形が逆順で復元（再描画）されること。
+          \end{itemize}
+        \item \textbf{フリーハンド描画・PNG画像の書き出し（$\star$10）}
+          \begin{itemize}
+            \item \textbf{手順:} 「ペン」を選択し、実際にマウスをドラッグする。描画したのち、「画像保存」ボタンを押下し、ファイル名と保存場所を指定する。
+            \item \textbf{成功条件:} 「ペン」で、マウスの軌跡に沿って線が描画されていること。「画像保存」では、指定した保存場所にPNGファイルが保存されており、描画したキャンバスの内容と相違ないこと。
+          \end{itemize}
+      \end{itemize}
+
+  \section{実行結果}
+
+  \section{まとめ}
+
+  \section{感想}
+
+  \begin{thebibliography}{9}
+    \bibitem{ellipse} 高校数学の美しい物語：「楕円の方程式・焦点・準線・面積などの基本事項まとめ」，\texttt{https://manabitimes.jp/math/779}（参照日：2026年12月4日）．
+    \bibitem{oracle} Oracle Corporation：``Java Platform, Standard Edition \& Java Development Kit Version 25 API Specification''，\texttt{https://docs.oracle.com/en/java/javase/25/docs/api/}（参照日：2026年12月4日）．
+  \end{thebibliography}
+
+\end{document}
