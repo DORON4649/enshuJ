@@ -170,8 +170,35 @@
           \end{itemize}
       \end{itemize}
 
-  \section{実行結果}
+  \subsection*{6. PNG形式での画像書き出し（$\star$10）}
+    キャンバス上に図形およびフリーハンド文字を描画した状態で「画像保存」ボタンを押下し、ダイアログ上で保存先ディレクトリとファイル名（\texttt{Test}）を指定して保存を実行した経過を図\ref{fig:export_png}に示す。図\ref{fig:export_png}(b)のように拡張子を省略して入力した場合でも、プログラム側で自動的に \texttt{.png} が補完され、図\ref{fig:export_png}(c)の通り指定フォルダ内に \texttt{Test.png} が生成された。また、図\ref{fig:export_png}(d)に示すように、外部の画像ビューアで開いた際もキャンバス上の描画内容と完全に一致していることを確認した。
 
+    \begin{figure}[H]
+      \centering
+      \begin{minipage}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{../report_images/result_6_draw_samplei.png}
+        \\(a) 画像保存前のキャンバス状態
+      \end{minipage}
+      \begin{minipage}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{../report_images/result_6_select_directory.png}
+        \\(b) 保存ダイアログでのファイル名指定
+      \end{minipage}
+      \vspace{0.5em}
+      \begin{minipage}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{../report_images/result_6_check_folder.png}
+        \\(c) 指定フォルダへの \texttt{Test.png} 出力結果
+      \end{minipage}
+      \begin{minipage}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{../report_images/result_6_open_Media.png}
+        \\(d) 画像ビューアでの表示確認
+      \end{minipage}
+      \caption{PNG形式での画像書き出し機能の動作確認結果}
+      \label{fig:export_png}
+    \end{figure}
   \section{まとめ}
 
   \section{感想}
