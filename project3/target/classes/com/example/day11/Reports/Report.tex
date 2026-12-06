@@ -4,6 +4,9 @@
 \usepackage{listings}
 \usepackage[margin=12.7mm]{geometry}
 \usepackage{xcolor}
+\usepackage[margin=12.7mm]{geometry}
+\usepackage{xcolor}
+\usepackage{float}
 
 \lstset{
   language=Java, 
@@ -70,7 +73,7 @@
       また、描画時は \texttt{ArrayList<Figure>} に格納された各要素の \texttt{paint} メソッドを呼び出すことで、ポリモーフィズムにより図形の種類に応じた描画を実現している。
 
       \item \textbf{全方向への長方形描画の座標計算}\\
-      \texttt{Rectangle2D.Double} は、「左上隅の座標」と「正の幅・高さ」を引数に取るため、始点から左や上へドラッグすると変位 $w, h$ が負となり描画ができなくなる。
+      \texttt{Rectangle2D.Double} は、「左上隅の座標」と「正の幅・高さ」を引数に取るため、始点から左や上へドラッグすると変位 $w, h$ が負となり描画ができなくなる\cite{oracle}。
       そこで、始点 $(x, y)$ と変位 $(w, h)$ に対し、左上座標を $(\min(x, x + w), \min(y, y + h))$、幅と高さを $|w|, |h|$ とすることで、4方向すべてのドラッグ操作に対応させた。
 
       \item \textbf{カーソル位置に周が一致する楕円の計算}\\
@@ -78,7 +81,7 @@
       \[
         \frac{\Delta x^2}{r_x^2} + \frac{\Delta y^2}{r_y^2} = \frac{w^2}{2w^2} + \frac{h^2}{2h^2} = 1
       \]
-      したがって、マウスカーソルの位置を常に楕円周が通過する。また、\texttt{Math.abs()}\cite{oracle} を用いて変位 $w, h$ の絶対値を取ることで、左上方向など負の変位となるドラッグ操作にも対応した。なお、$w = 0$ または $h = 0$ の場合は \texttt{Ellipse2D.Double} の仕様により面積ゼロの図形として処理されるため、プログラム上でゼロ除算による例外は発生しない。
+      したがって、マウスカーソルの位置を常に楕円周が通過する。また、\texttt{Math.abs()} を用いて変位 $w, h$ の絶対値を取ることで、左上方向など負の変位となるドラッグ操作にも対応した\cite{oracle}。なお、$w = 0$ または $h = 0$ の場合は \texttt{Ellipse2D.Double} の仕様により面積ゼロの図形として処理されるため、プログラム上でゼロ除算による例外は発生しない\cite{oracle}。
 
       \item \textbf{折れ線とフリーハンドの共通化}\\
       折れ線とフリーハンドも複数の座標点を順に結ぶという同じデータ構造で表現できるため、どちらも \texttt{PolylineFigure} クラスに統合した。
@@ -134,6 +137,7 @@
         \item {Java:} openjdk 25.0.2 2026-01-20 LTS
         \item {IDE:} IntelliJ IDEA
         \item {実行方法:} メインクラスである \texttt{Paint4.java}を実行する。
+        \item {画像表示ソフト:} Windowsに標準で搭載されている \texttt{Photos.exe}
       \end{itemize}
     
     \subsection*{確認手順及び成功条件}
@@ -171,9 +175,135 @@
       \end{itemize}
 
   \section{実行結果}
+  前節の手順に基づき動作確認を行った結果、実装した全7項目の機能がすべて正常に動作することを確認した。
+
+  \subsection*{1. 図形ごとの色指定およびフリーハンド描画（$\star$1, $\star$10）}
+  ツールバーの【色】から黒・赤・青・緑を順に選択し、「ペン」「丸」「円」を描画した結果を図\ref{fig:color_freehand}に示す。選択した色に応じて描画色が切り替わり、後から別の色を選択しても既存の図形の色が保持されていることを確認した。また、「ペン」選択時のドラッグ操作により滑らかなフリーハンド描画が行えることも確認できた。
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{../report_images/result_1.png}
+    \caption{色指定機能およびフリーハンド描画の動作確認結果}
+    \label{fig:color_freehand}
+  \end{figure}
+
+  \subsection*{2. 全方向への長方形描画（$\star$2）}
+  「四角」を選択し、始点から左上・右上・左下・右下の4方向へドラッグした結果を図\ref{fig:rect}に示す。いずれの方向でも座標の反転による描画欠落は発生せず、意図した位置と大きさで長方形が描画された。
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{../report_images/result_2_rectangle.png}
+    \caption{全方向（左上・右上・左下・右下）への長方形描画の動作確認結果}
+    \label{fig:rect}
+  \end{figure}
+
+  \subsection*{3. 楕円の描画（$\triangle$3）}
+  「楕円」を選択して縦横比やドラッグ方向を変えて描画した結果を図\ref{fig:oval}に示す。縦長・横長など任意の比率の楕円が描画され、ドラッグ中および確定時もマウスカーソルの位置に楕円周が一致していることが確認できた。
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{../report_images/result_3_oval.png}
+    \caption{楕円描画機能の動作確認結果}
+    \label{fig:oval}
+  \end{figure}
+
+  \subsection*{4. 折れ線の描画（$\triangle$4）}
+  「折れ線」を選択し、複数の頂点を順にクリックして描画を確定した結果を図\ref{fig:polyline}に示す。指定した頂点間が連続した直線で結ばれ、描画確定操作によって折れ線が確定することを確認した。
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{../report_images/result_4_Blocken-line.png}
+    \caption{折れ線描画機能の動作確認結果}
+    \label{fig:polyline}
+  \end{figure}
+
+  \subsection*{5. Undo / Redo 機能および履歴破棄動作（$\star$5, $\star$6）}
+  複数のストローク描画後に「Undo」および「Redo」を実行した経過を図\ref{fig:undo_redo_basic}に示す。図\ref{fig:undo_redo_basic}(b)のように「Undo」で直前の描画が取り消され、図\ref{fig:undo_redo_basic}(c)のように「Redo」で元の状態へ復元されることを確認できた。
+
+  \begin{figure}[H]
+    \centering
+    \begin{minipage}[b]{0.32\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_5_Undo-Base.png}
+      \\(a) 描画直後
+    \end{minipage}
+    \begin{minipage}[b]{0.32\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_5_Undo_executed.png}
+      \\(b) Undo 実行後
+    \end{minipage}
+    \begin{minipage}[b]{0.32\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_5_Redo_executed.png}
+      \\(c) Redo 実行後
+    \end{minipage}
+    \caption{Undo および Redo の基本動作確認結果}
+    \label{fig:undo_redo_basic}
+  \end{figure}
+
+  さらに、Undo 実行後に新規図形（楕円）を描画し、その直後に「Redo」ボタンを押下した際の経過を図\ref{fig:undo_redo_branch}に示す。図\ref{fig:undo_redo_branch}(d)の通り、新規図形を描画した時点で過去の Redo 履歴が破棄されるため、Redo を押下しても新規描画した楕円が消えたり古い図形が復元されたりせず、操作履歴の整合性が保たれることを確認した。
+
+  \begin{figure}[H]
+    \centering
+    \begin{minipage}[b]{0.45\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_5_expention_Base.png}
+      \\(a) 初期描画
+    \end{minipage}
+    \begin{minipage}[b]{0.45\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_5_expention_executed_Undo.png}
+      \\(b) Undo 実行後
+    \end{minipage}
+    \vspace{0.5em}
+    \begin{minipage}[b]{0.45\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_5_expention_make-a-_object.png}
+      \\(c) 新規図形（楕円）描画後
+    \end{minipage}
+    \begin{minipage}[b]{0.45\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_5_expention_executed_Redo.png}
+      \\(d) Redo 押下後
+    \end{minipage}
+    \caption{Undo 後に新規図形を描画した際の履歴破棄動作確認結果}
+    \label{fig:undo_redo_branch}
+  \end{figure}
+
+  \subsection*{6. PNG形式での画像書き出し（$\star$10）}
+  キャンバス上に図形およびペンツールで描画した状態で「画像保存」ボタンを押下し、ダイアログ上で保存先ディレクトリとファイル名（\texttt{Test}）を指定して保存を実行した経過を図\ref{fig:export_png}に示す。図\ref{fig:export_png}(b)のように拡張子を省略して入力した場合でも、プログラム側で自動的に \texttt{.png} が補完され、図\ref{fig:export_png}(c)の通り指定フォルダ内に \texttt{Test.png} が生成された。また、図\ref{fig:export_png}(d)に示すように、外部の画像ビューアで開いた際もキャンバス上の描画内容と完全に一致していることを確認した。
+
+  \begin{figure}[H]
+    \centering
+    \begin{minipage}[b]{0.45\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_6_draw_samplei.png}
+      \\(a) 画像保存前のキャンバス状態
+    \end{minipage}
+    \begin{minipage}[b]{0.45\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_6_select_directory.png}
+      \\(b) 保存ダイアログでのファイル名指定
+    \end{minipage}
+    \vspace{0.5em}
+    \begin{minipage}[b]{0.45\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_6_check_folder.png}
+      \\(c) 指定フォルダへの \texttt{Test.png} 出力結果
+    \end{minipage}
+    \begin{minipage}[b]{0.45\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{../report_images/result_6_open_Media.png}
+      \\(d) 画像ビューアでの表示確認
+    \end{minipage}
+    \caption{PNG形式での画像書き出し機能の動作確認結果}
+    \label{fig:export_png}
+  \end{figure}
 
   \section{まとめ}
-
+    本課題で配布された、\texttt{Paint4.java} を拡張し、図形ごとの色指定や、全方向への長方形描画、楕円と折れ線の描画、 \texttt{Undo / Redo} 機能、ペンツール、 \texttt{PNG} 形式での画像書き出しの計7項目を実装した。
+    実装の際に、\texttt{Coord} と\texttt{Figure} を基底とした継承構造と、ポリモーフィズムを活用し、各図形クラスを統一し管理した。特に折れ線と、ペンツール(フリーハンド描画)についてはデータ構造が共通するため\texttt{PolylineFigure}クラスへ統合をした結果コードの重複を抑え、拡張性の高い構造を実現することができた。
+    また、\texttt{Undo/Redo} 機能では、後入れ先出し を採用した \texttt{Stack<Figure>} を導入し、\texttt{Undo} 実行後に新規図形を描画したタイミングで過去の \texttt{Redo} 履歴を破棄する処理を取り込んだことで、操作履歴の分岐による不整合を防ぐことができた。
   \section{感想}
 
   \begin{thebibliography}{9}
