@@ -305,7 +305,9 @@
     実装の際に、\texttt{Coord} と\texttt{Figure} を基底とした継承構造と、ポリモーフィズムを活用し、各図形クラスを統一し管理した。特に折れ線と、ペンツール(フリーハンド描画)についてはデータ構造が共通するため\texttt{PolylineFigure}クラスへ統合をした結果コードの重複を抑え、拡張性の高い構造を実現することができた。
     また、\texttt{Undo/Redo} 機能では、後入れ先出し を採用した \texttt{Stack<Figure>} を導入し、\texttt{Undo} 実行後に新規図形を描画したタイミングで過去の \texttt{Redo} 履歴を破棄する処理を取り込んだことで、操作履歴の分岐による不整合を防ぐことができた。
   \section{感想}
-
+    前回に続き、今回の課題で既存のプログラムの構造を理解し、新たな機能を追加していく流れを理解できた。
+    特に今回の実装では、楕円の描画プログラムに苦戦した。外接長方形を指定して書くだけではマウスカーソルの位置と楕円周がずれてしまうためである。
+    また、オブジェクト指向における継承や、ポリモーフィズム、\texttt{Stack}を用いた履歴管理などについても理解を深められたと感じている。
   \begin{thebibliography}{9}
     \bibitem{ellipse} 高校数学の美しい物語：「楕円の方程式・焦点・準線・面積などの基本事項まとめ」，\texttt{https://manabitimes.jp/math/779}（参照日：2026年12月4日）．
     \bibitem{oracle} Oracle Corporation：``Java Platform, Standard Edition \& Java Development Kit Version 25 API Specification''，\texttt{https://docs.oracle.com/en/java/javase/25/docs/api/}（参照日：2026年12月4日）．
